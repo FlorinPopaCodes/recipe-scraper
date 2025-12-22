@@ -1,0 +1,13 @@
+[project]
+name = "allrecipes-scraper"
+version = "0.1.0"
+description = "Ethical recipe scraper for allrecipes.com using recipe-scrapers library"
+requires-python = ">=3.10"
+dependencies = [
+    "recipe-scrapers>=15.0.0",
+    "requests>=2.31.0",
+    "tqdm>=4.66.0",
+]
+
+[dependency-groups]
+dev = []
