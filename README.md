@@ -5,6 +5,7 @@ Ethical web scraper for collecting recipes from allrecipes.com. Designed for bui
 ## Features
 
 - **Sitemap-based discovery** - Finds all ~48,000 recipe URLs automatically
+- **Sitemap caching** - Sitemaps cached locally for faster subsequent runs
 - **Ethical rate limiting** - 2-5 second random delays between requests
 - **Full resumability** - Interrupt anytime with Ctrl+C, resume where you left off
 - **Rich data extraction** - Title, ingredients, instructions, nutrition, ratings, and more
@@ -72,6 +73,14 @@ Each line in `recipes.jsonl` is a JSON object:
 | 1,000 | ~1 hour | ~3 MB |
 | 10,000 | ~10 hours | ~30 MB |
 | 48,000 (full) | ~47 hours | ~135 MB |
+
+## Cache Management
+
+Sitemaps are cached in `data/sitemaps/` to speed up subsequent runs. To refresh the sitemap cache (e.g., to discover new recipes):
+
+```bash
+rm -rf data/sitemaps/
+```
 
 ## Architecture
 

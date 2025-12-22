@@ -48,6 +48,9 @@ RECIPE_URL_PATTERN = re.compile(r"https://www\.allrecipes\.com/recipe/\d+/")
 # XML namespace for sitemaps
 SITEMAP_NAMESPACE = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
+# Sitemap cache directory
+SITEMAP_CACHE_DIR = Path("data/sitemaps")
+
 
 @dataclass
 class ScraperState:
@@ -144,11 +147,28 @@ class RateLimitedSession:
         raise requests.RequestException(f"Failed to fetch {url} after {MAX_RETRIES} retries")
 
 
+def get_cached_or_fetch(session: RateLimitedSession, url: str, cache_dir: Path) -> bytes:
+    """Fetch URL content, using cache if available."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    # Create safe filename from URL
+    filename = url.replace("https://", "").replace("/", "_").replace(".", "_") + ".xml"
+    cache_path = cache_dir / filename
+
+    if cache_path.exists():
+        print(f"Using cached: {cache_path.name}")
+        return cache_path.read_bytes()
+
+    print(f"Fetching: {url}")
+    response = session.get(url)
+    cache_path.write_bytes(response.content)
+    return response.content
+
+
 def parse_sitemap_index(session: RateLimitedSession, url: str) -> list[str]:
     """Parse sitemap index to get child sitemap URLs."""
-    print(f"Fetching sitemap index: {url}")
-    response = session.get(url)
-    root = ET.fromstring(response.content)
+    content = get_cached_or_fetch(session, url, SITEMAP_CACHE_DIR)
+    root = ET.fromstring(content)
 
     sitemap_urls = []
 
@@ -167,10 +187,9 @@ def parse_sitemap_index(session: RateLimitedSession, url: str) -> list[str]:
 
 def parse_sitemap(session: RateLimitedSession, url: str) -> Iterator[str]:
     """Parse sitemap to extract recipe URLs."""
-    print(f"Fetching sitemap: {url}")
     try:
-        response = session.get(url)
-        root = ET.fromstring(response.content)
+        content = get_cached_or_fetch(session, url, SITEMAP_CACHE_DIR)
+        root = ET.fromstring(content)
 
         for url_elem in root.findall(".//sm:url/sm:loc", SITEMAP_NAMESPACE):
             if url_elem.text and RECIPE_URL_PATTERN.match(url_elem.text):
