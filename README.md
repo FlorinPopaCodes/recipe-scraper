@@ -1,6 +1,6 @@
 # Recipe Scraper
 
-Ethical web scraper for collecting recipes from allrecipes.com. Designed for building a recipe repository to power a pantry-matching app.
+Ethical web scraper for collecting recipes from allrecipes.com.
 
 ## Features
 
